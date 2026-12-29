@@ -652,7 +652,20 @@ Zaslon se razdeli na dve polovici, oba igrata na isti tipkovnici. Okno mora biti
 
 Igre med tem ne zapirajta. V kodi je naslov tvojega računalnika, zato jo pošlji samo nekomu, ki ga poznaš.
 
-**Kako deluje:** računalnika se povežeta neposredno (WebRTC), brez strežnika za igro. Googlov strežnik STUN pomaga samo, da se najdeta. V nekaterih omrežjih, na primer šolskih, povezava morda ne bo uspela.
+### Preko katerega strežnika gre igra
+
+**Preko nobenega.** Med igro gredo podatki neposredno z enega računalnika na drugega. Zunanji strežnik se uporabi samo za vzpostavljanje povezave po spletu: Googlov STUN, `stun.l.google.com:19302`.
+
+1. Tvoj računalnik vpraša STUN, kakšen je njegov naslov na internetu.
+2. Igra ta naslov zapiše v kodo povabila.
+3. Kodo prijatelju pošlješ sam, on ti na enak način vrne svojo.
+4. Računalnika poznata naslova drug drugega in se povežeta neposredno (WebRTC).
+
+- **Google vidi** samo, da je tvoj internetni naslov vprašal STUN; podatkov iz igre ne dobi.
+- **Prijatelj** lahko vidi tvoj internetni naslov.
+- **Podatki med igralcema** so šifrirani, za to poskrbi WebRTC.
+- **Na enem računalniku** internet ni potreben, ker si polovici zaslona sporočila pošiljata v brskalniku.
+- **Slabost:** če omrežje neposredne povezave ne dovoli (na primer šola ali mobilni podatki), se igralca ne moreta povezati. To bi rešil strežnik TURN, ki podatke posreduje, vendar ga igra nima.
 
 ### Kaj lahko počneta skupaj
 
