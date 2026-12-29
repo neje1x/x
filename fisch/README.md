@@ -627,11 +627,60 @@ Ribe v akvariju služijo denar, tudi ko ne igraš (nabere se za največ eno uro)
 
 ## 8. Igra v več
 
-- **Na enem računalniku:** zaslon se razdeli na dve polovici. Prvi igra z A, D, preslednico, E in F, drugi s puščicami in Enterjem. Drugi igralec ima svojo shranjeno igro.
-- **Po spletu:** prijatelju pošlješ kodo povabila, on ti vrne kodo odgovora. Računalnika se povežeta neposredno (WebRTC); za vzpostavitev povezave se uporabi Googlov strežnik STUN. V kodi je naslov tvojega računalnika, zato jo pošlji samo nekomu, ki ga poznaš.
-- **Skupaj lahko:** vidita drug drugega, mahata, plešeta, si podarjata ribe in pomagata v boju (+20 % črte).
-- **Tekmi (3 minute):** kdo zbere več točk ali kdo ujame najtežjo ribo. Vsi imajo Karbonsko palico, talenti in ljubljenčki ne štejejo.
-- O času, vremenu in dogodkih na morju odloča gostitelj.
+Oba načina sta na začetnem zaslonu in pod gumbom 👥 (tipka 4).
+
+### Na enem računalniku
+
+Zaslon se razdeli na dve polovici, oba igrata na isti tipkovnici. Okno mora biti dovolj široko, zato to na telefonu ne gre. Končaš z ✕.
+
+| | Igralec 1 | Igralec 2 |
+|---|---|---|
+| Hoja | A D | ◀ ▶ |
+| Met in boj | preslednica | Enter |
+| Pogovor, nakup | E | ▲ |
+| Potegni trnek nazaj | R | ▼ |
+| Sposobnost palice | F | desni Ctrl |
+| Mahanje | Q | desni Shift |
+
+**Kako deluje:** glavna stran odpre igro dvakrat, vsako v svojem okvirju (`iframe`). Tipke razdeli pravemu igralcu in prenaša sporočila med polovicama.
+
+### Po spletu
+
+1. Prvi klikne **Novo povabilo** in kodo pošlje prijatelju.
+2. Prijatelj jo prilepi, klikne **Pridruži se** in pošlje svojo kodo nazaj.
+3. Prvi prilepi njegovo kodo in klikne **Poveži**.
+
+Igre med tem ne zapirajta. V kodi je naslov tvojega računalnika, zato jo pošlji samo nekomu, ki ga poznaš.
+
+**Kako deluje:** računalnika se povežeta neposredno (WebRTC), brez strežnika za igro. Googlov strežnik STUN pomaga samo, da se najdeta. V nekaterih omrežjih, na primer šolskih, povezava morda ne bo uspela.
+
+### Kaj lahko počneta skupaj
+
+- Vidita drug drugega, mahata, plešeta, si podarjata ribe in pomagata v boju (+20 % črte).
+- Tekmi (3 minute): kdo zbere več točk ali kdo ujame najtežjo ribo. Vsi imajo Karbonsko palico, talenti in ljubljenčki ne štejejo.
+- Vsak računa svojo igro in 10-krat na sekundo pošlje, kje je in kaj dela.
+
+### Kje je shranjen napredek
+
+| Način | Kam se shrani |
+|---|---|
+| Sam | `2dfish-1` |
+| Po spletu | `2dfish-1` (ista igra) |
+| En računalnik, igralec 1 | `2dfish-1` (ista igra) |
+| En računalnik, igralec 2 | `2dfish-1-2` (posebna igra) |
+
+- **Po spletu igraš isto igro kot sam.** Denar, ribe, palice in naloge so na tvojem računalniku; kar ujameš s prijateljem, imaš tudi, ko igraš sam.
+- **Povezava se ne shrani.** Ko eden zapre igro, je je konec. Naslednjič si pošljeta novi kodi, vsak pa nadaljuje s svojim napredkom.
+- **Skupnega sveta ni.** Če prijatelja ni, igraš naprej sam.
+- **Igralec 2** ima napredek na računalniku, na katerem je igral. Domov ga prenese s kodo iz nastavitev; koda zamenja igro, ki jo ima doma.
+
+### Čas v igri
+
+Čas v igri je dan ali noč v igri in nima zveze s pravo uro. Od njega je odvisno, katere ribe primejo, ali se pokaže ladja duhov ter kdaj so novi zakopani zakladi, naročila, melodija in ruda v jamah.
+
+Čas, vreme in dogodke na morju določa tisti, ki je povabil (na enem računalniku igralec 1). Če je pri njem noč, se znoči tudi pri tebi. Ko potem igraš sam, se čas nadaljuje od tam, kjer sta končala. Denar, ribe, palice in naloge se zaradi tega ne spremenijo.
+
+Dnevne in tedenske naloge ter kolo sreče gredo po pravem datumu, zato nanje prijateljev čas ne vpliva.
 
 ## 9. Slika in zvok
 
@@ -645,6 +694,31 @@ Ribe v akvariju služijo denar, tudi ko ne igraš (nabere se za največ eno uro)
 - **Ena datoteka:** `index.html` (HTML, CSS in JavaScript), brez knjižnic. Brez spleta dela vse razen igre po spletu.
 - **Risanje:** `canvas` za svet, HTML za okna in gumbe.
 - **Shranjevanje:** `localStorage`, ključ `2dfish-1` (drugi igralec `2dfish-1-2`). Igro preneseš na drug računalnik s kodo v nastavitvah.
+
+### Kako deluje
+
+1. **Podatki:** na začetku skripte so tabele (ribe, palice, otoki, naloge). Nova riba je ena vrstica v tabeli.
+2. **Stanje:** vse o igralcu je v enem objektu `s`. Ob zagonu ga `ocisti()` pregleda, da pokvarjen zapis ne podre igre.
+3. **Zanka:** `zanka()` se ponovi ob vsaki sliki. Najprej `korak()` izračuna premike, potem `narisi()` nariše svet.
+4. **Ribolov:** spremenljivka `faza` pove, kaj igralec počne: `stoji → zamah → let → caka → vlek → ulov → stoji`.
+5. **Dogodki:** vsako dejanje gre skozi `belezi()`, ki sam preveri, kateri nalogi to šteje.
+6. **Slika:** ena plast (`canvas`) za gladko nebo, ena za svet v pikslih in ena za ostre napise.
+7. **Zvok:** nastaja sproti, zato ni zvočnih datotek.
+8. **Igra v več:** vsak ima svojo igro, drugim pošilja kratka sporočila.
+
+**Primer:** preslednica → `zamah` → trnek poleti → riba prime → `bojKorak()` računa boj → `ujeta()` da ribo v `s.torba`, pokliče `belezi()` in shrani igro.
+
+### Zakaj localStorage in ne IndexedDB
+
+| | localStorage (ima igra) | IndexedDB |
+|---|---|---|
+| Kaj je | preprost seznam: ključ → besedilo | prava mala baza podatkov |
+| Prostor | približno 5 MB | veliko več |
+| Primerno za | nastavitve, manjše shranjene igre | slike, zvoke, veliko podatkov |
+
+Shranjena igra je kos besedila (JSON), običajno velik nekaj kilobajtov, slike in zvoki pa nastajajo sproti, zato localStorage zadošča. IndexedDB bi bil smiseln za fotografije ulovov ali veliko shranjenih iger.
+
+**Pozor:** napredek je samo v tem brskalniku. Če izbrišeš podatke brskalnika, izgine. Zato si kodo igre iz nastavitev občasno shrani drugam.
 
 ### Zgradba kode
 
