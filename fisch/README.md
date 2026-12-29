@@ -2,6 +2,8 @@
 
 2D ribiška igra v pikslih po zgledu igre Fisch z Robloxa. Vse je narisano in napisano na novo, brez slik ali zvokov iz izvirne igre.
 
+- **Igraj na spletu:** https://neje1x.github.io/x/fisch/
+- **GitHub:** https://github.com/neje1x/x/tree/main/fisch
 - **Zagon:** dvakrat klikni `index.html`. Namestitev in strežnik nista potrebna.
 - **Naprave:** računalnik in telefon, v sodobnem brskalniku.
 - **Jezika:** slovenščina in angleščina.
